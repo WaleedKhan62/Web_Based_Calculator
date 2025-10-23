@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Web Calculator</title>
+    <style>
+      body {
+        font-family: Arial, sans-serif;
+        background-color: #f0f0f0;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        height: 100vh;
+        margin: 0;
+      }
+
+      .calculator {
+        background-color: #fff;
+        border-radius: 12px;
+        box-shadow: 0 0 10px rgba(0, 0, 0, 0.2);
+        width: 280px;
+        padding: 15px;
+        position: relative;
+      }
+
+      .menu {
+        display: flex;
+        justify-content: flex-end;
+        padding: 10px;
+        cursor: pointer;
+        font-size: 20px;
+        color: #555;
+        user-select: none;
+        line-height: 1;
+      }
+
+      .menu-btn {
+        text-align: center;
+        width: 30px;
+        padding: 5px 0px;
+        border-radius: 50px;
+      }
+
+      .menu-btn:hover {
+        color: #000;
+        background-color:#f2f2f2;
+      }
+
+      .submenu {
+        display: none;
+        position: absolute;
+        top: 55px;
+        right: 10px;
+        background: #fff;
+        border: 1px solid #ccc;
+        border-radius: 8px;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        z-index: 10;
+      }
+
+      .submenu button {
+        display: block;
+        width: 100%;
+        padding: 6px 12px;
+        border: none;
+        background: none;
+        text-align: left;
+        cursor: pointer;
+        font-size: 14px;
+      }
+
+      .submenu button:hover {
+        background: #f2f2f2;
+      }
+
+      input {
+        width: 100%;
+        height: 40px;
+        margin-bottom: 8px;
+        font-size: 18px;
+        text-align: right;
+        padding-right: 8px;
+        border: 1px solid #ccc;
+        border-radius: 5px;
+        outline: none;
+      }
+
+      .buttons {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 6px;
+      }
+
+      .buttons button {
+        height: 42px;
+        font-size: 16px;
+        border: none;
+        border-radius: 6px;
+        background-color:#039c78;
+        color: white;
+        cursor: pointer;
+        transition: background-color 0.2s;
+      }
+
+      .buttons button:hover {
+        background-color: #02675e;
+      }
+
+      .wide {
+        grid-column: span 2;
+      }
+
+      .extra {
+        margin-top: 10px;
+        text-align: center;
+        font-size: 13px;
+        color: #333;
+      }
+
+      .extra button {
+        margin: 3px;
+        padding: 5px 8px;
+        font-size: 13px;
+        border-radius: 6px;
+        border: none;
+        background-color: #007bff;
+        color: white;
+        cursor: pointer;
+      }
+
+      .extra button:hover {
+        background-color: #0069d9;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="calculator">
+      <div class="menu" id="menuBtn"><div class="menu-btn">⋮</div></div>
+      <div class="submenu" id="submenu">
+        <button onclick="enableScientific()">Scientific Mode</button>
+        <button onclick="unitConversion()">Unit Conversion</button>
+        <button onclick="currencyConversion()">Currency Conversion</button>
+      </div>
+
+      <input type="text" id="display" disabled />
+
+      <div class="buttons">
+        <button onclick="press('7')">7</button>
+        <button onclick="press('8')">8</button>
+        <button onclick="press('9')">9</button>
+        <button onclick="press('/')">÷</button>
+
+        <button onclick="press('4')">4</button>
+        <button onclick="press('5')">5</button>
+        <button onclick="press('6')">6</button>
+        <button onclick="press('*')">×</button>
+
+        <button onclick="press('1')">1</button>
+        <button onclick="press('2')">2</button>
+        <button onclick="press('3')">3</button>
+        <button onclick="press('-')">−</button>
+
+        <button onclick="press('0')">0</button>
+        <button onclick="press('.')">.</button>
+        <button onclick="calculate()">=</button>
+        <button onclick="press('+')">+</button>
+
+        <button onclick="clearDisplay()" class="wide">C</button>
+        <button onclick="backspace()" class="wide">⌫</button>
+      </div>
+
+      <div class="extra" id="extra"></div>
+    </div>
+
+    <script>
+      const display = document.getElementById("display");
+      const submenu = document.getElementById("submenu");
+      const menuBtn = document.getElementById("menuBtn");
+      const extra = document.getElementById("extra");
+
+      menuBtn.addEventListener("click", () => {
+        submenu.style.display =
+          submenu.style.display === "block" ? "none" : "block";
+      });
+
+      function press(num) {
+        display.value += num;
+      }
+      function clearDisplay() {
+        display.value = "";
+        extra.textContent = "";
+      }
+      function backspace() {
+        display.value = display.value.slice(0, -1);
+      }
+
+      function calculate() {
+        try {
+          display.value = eval(display.value);
+        } catch {
+          display.value = "Error";
+        }
+      }
+
+      function enableScientific() {
+        submenu.style.display = "none";
+        extra.innerHTML = `
+      <p>Scientific Mode Enabled</p>
+      <button onclick="sqrt()">√</button>
+      <button onclick="power()">x²</button>
+      <button onclick="sin()">sin()</button>
+      <button onclick="cos()">cos()</button>
+    `;
+      }
+
+      function sqrt() {
+        display.value = Math.sqrt(eval(display.value));
+      }
+      function power() {
+        display.value = Math.pow(eval(display.value), 2);
+      }
+      function sin() {
+        display.value = Math.sin((eval(display.value) * Math.PI) / 180).toFixed(
+          4
+        );
+      }
+      function cos() {
+        display.value = Math.cos((eval(display.value) * Math.PI) / 180).toFixed(
+          4
+        );
+      }
+
+      function unitConversion() {
+        submenu.style.display = "none";
+        extra.innerHTML = `
+      <p>Unit Conversion (cm ⇄ m)</p>
+      <button onclick="toMeters()">cm → m</button>
+      <button onclick="toCm()">m → cm</button>
+    `;
+      }
+
+      function toMeters() {
+        display.value = eval(display.value) / 100;
+      }
+      function toCm() {
+        display.value = eval(display.value) * 100;
+      }
+
+      function currencyConversion() {
+        submenu.style.display = "none";
+        extra.innerHTML = `
+      <p>Currency Conversion (USD ⇄ PKR)</p>
+      <button onclick="usdToPkr()">USD → PKR</button>
+      <button onclick="pkrToUsd()">PKR → USD</button>
+    `;
+      }
+
+      function usdToPkr() {
+        display.value = (eval(display.value) * 280).toFixed(2);
+      }
+      function pkrToUsd() {
+        display.value = (eval(display.value) / 280).toFixed(2);
+      }
+    </script>
+  </body>
+</html>
